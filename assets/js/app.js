@@ -3,7 +3,7 @@
 
 // ── Data Version Guard ──────────────────────────────────────────────────────
 // Bumping DATA_VERSION wipes all previously cached report data so users start fresh.
-const DATA_VERSION = "v2-clean";
+const DATA_VERSION = "v3-seq";
 if (localStorage.getItem("bcpo_data_version") !== DATA_VERSION) {
     localStorage.removeItem("bcpo_emrs_state");
     localStorage.removeItem("bcpo_emrs_historical");
@@ -11,6 +11,7 @@ if (localStorage.getItem("bcpo_data_version") !== DATA_VERSION) {
     localStorage.removeItem("current_emergency_category");
     localStorage.removeItem("current_citizen_coords");
     localStorage.removeItem("current_selected_station");
+    localStorage.removeItem("bcpo_report_counter");
     localStorage.setItem("bcpo_data_version", DATA_VERSION);
 }
 // ────────────────────────────────────────────────────────────────────────────
@@ -131,15 +132,21 @@ function simulateLocationRetrieval(callback) {
     }, 1500);
 }
 
+// Generate sequential report ID: REP-0001, REP-0002, ...
+function generateReportId() {
+    const counter = parseInt(localStorage.getItem("bcpo_report_counter") || "0", 10) + 1;
+    localStorage.setItem("bcpo_report_counter", counter);
+    return "REP-" + String(counter).padStart(4, "0");
+}
+
 // Trigger dialer and transmit report
 function triggerReportSubmission() {
     const active = getActiveReports();
-    const history = getHistoricalReports();
-    
-    const refNum = "REP-" + Math.floor(1000 + Math.random() * 9000);
+
+    const refNum = generateReportId();
     const station = citizenFlowState.selectedStation || DEFAULT_STATIONS[0];
     const category = citizenFlowState.category || "Crime / Police";
-    
+
     const newReport = {
         id: refNum,
         category: category,
@@ -150,24 +157,15 @@ function triggerReportSubmission() {
         time: new Date().toISOString(),
         evidence: citizenFlowState.evidence || null
     };
-    
-    // Save report to active reports store
+
+    // Save report to active reports store — admin dashboard picks this up instantly
     active.push(newReport);
     saveActiveReports(active);
-    
-    // Save ref detail for success screen
-    localStorage.setItem("latest_report_detail", JSON.stringify({
-        ref: refNum,
-        station: station.name,
-        category: category,
-        time: new Date().toLocaleTimeString(),
-        date: new Date().toLocaleDateString()
-    }));
-    
-    // Open Dialer link simulation
+
+    // Open Dialer immediately
     window.location.href = `tel:${station.contact}`;
-    
-    // Auto redirect to home page after brief delay
+
+    // Auto redirect to home after brief delay
     setTimeout(() => {
         resetCitizenFlow();
         window.location.href = "../index.html";
