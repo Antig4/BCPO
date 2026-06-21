@@ -170,7 +170,7 @@ function triggerReportSubmission() {
     // Auto redirect to home page after brief delay
     setTimeout(() => {
         resetCitizenFlow();
-        window.location.href = "index.html";
+        window.location.href = "../index.html";
     }, 800);
 }
 

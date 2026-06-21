@@ -1,6 +1,6 @@
 const CACHE_NAME = "pnp-connect-v3";
 const ASSETS = [
-  "/citizen/index.html",
+  "/index.html",
   "/citizen/nearest-station.html",
   "/citizen/scanning.html",
   "/citizen/call-send-location.html",

@@ -1,7 +1,7 @@
 {
   "name": "PNP Connect BCPO Emergency App",
   "short_name": "PNP Connect",
-  "start_url": "/citizen/index.html",
+  "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#0a0f1d",
   "theme_color": "#0a0f1d",
