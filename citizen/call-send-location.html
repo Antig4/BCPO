@@ -6,11 +6,45 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0a0f1d">
-    <title>Call & Send Location - PNP Connect</title>
+    <title>Call &amp; Send Location - PNP Connect</title>
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="../assets/images/logo.png">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            15%       { transform: translateX(-7px); }
+            30%       { transform: translateX(7px); }
+            45%       { transform: translateX(-5px); }
+            60%       { transform: translateX(5px); }
+            75%       { transform: translateX(-3px); }
+            90%       { transform: translateX(3px); }
+        }
+        .shake-error { animation: shakeError 0.5s ease; }
+
+        @keyframes pulseRequired {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+            50%       { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+        }
+        .pulse-required { animation: pulseRequired 1.5s ease-in-out infinite; }
+
+        #call-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
+        #evidence-required-msg {
+            display: none;
+            color: var(--danger);
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-top: 6px;
+            text-align: center;
+            animation: shakeError 0.4s ease;
+        }
+        #evidence-required-msg.visible { display: block; }
+    </style>
 </head>
 <body>
 
@@ -52,18 +86,41 @@
                id="distance-text">-- km away</p>
           </div>
 
-          <!-- Evidence capture card -->
+          <!-- Evidence capture — REQUIRED -->
           <div style="margin-bottom: 20px;">
-            <div style="font-size: 0.72rem; font-weight: 700; margin-bottom: 8px; color: var(--text-muted); text-align: left; text-transform: uppercase; letter-spacing: 0.05em;">
-              Attach Incident Evidence (Optional)
+            <div style="font-size: 0.72rem; font-weight: 700; margin-bottom: 8px; text-align: left;
+                        text-transform: uppercase; letter-spacing: 0.05em; display:flex; align-items:center; gap:6px;">
+              <span style="color: var(--danger); font-size:0.85rem;">&#9733;</span>
+              <span style="color: var(--danger);">Incident Evidence Required</span>
+              <span style="color: var(--text-muted); font-weight: 400; font-size: 0.67rem;">(photo or video)</span>
             </div>
-            <div id="evidence-preview-container" onclick="document.getElementById('evidence-input').click()"
-                 style="border: 2.5px dashed rgba(255,255,255,0.15); border-radius: 16px; padding: 20px; text-align: center; cursor: pointer; background: rgba(255,255,255,0.02); transition: all 0.3s ease; position: relative; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; box-shadow: inset 0 0 10px rgba(0,0,0,0.2);">
-              <i class="fa-solid fa-camera" style="font-size: 1.8rem; color: var(--primary); margin-bottom: 8px; text-shadow: 0 0 8px rgba(37, 99, 235, 0.4);"></i>
-              <div style="font-weight: 800; font-size: 0.85rem;" id="evidence-preview-label">Take Photo or Video</div>
-              <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 4px;">Tap to capture or upload</div>
+            <div id="evidence-preview-container"
+                 onclick="document.getElementById('evidence-input').click()"
+                 class="pulse-required"
+                 style="border: 2.5px dashed rgba(239,68,68,0.5); border-radius: 16px; padding: 20px;
+                        text-align: center; cursor: pointer;
+                        background: rgba(239,68,68,0.04);
+                        transition: all 0.3s ease; position: relative; min-height: 120px;
+                        display: flex; flex-direction: column; align-items: center;
+                        justify-content: center; overflow: hidden;
+                        box-shadow: inset 0 0 10px rgba(0,0,0,0.2);">
+              <i class="fa-solid fa-camera" id="evidence-icon"
+                 style="font-size: 1.8rem; color: var(--danger); margin-bottom: 8px;
+                        text-shadow: 0 0 8px rgba(239,68,68,0.4);"></i>
+              <div style="font-weight: 800; font-size: 0.85rem;" id="evidence-preview-label">
+                Take Photo or Video
+              </div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 4px;" id="evidence-sub-label">
+                <span style="color:var(--danger);font-weight:700;">Required</span> — Tap to capture or upload
+              </div>
             </div>
-            <input type="file" id="evidence-input" accept="image/*,video/*" capture="environment" style="display: none;" onchange="handleEvidenceSelect(event)">
+            <input type="file" id="evidence-input" accept="image/*,video/*"
+                   capture="environment" style="display: none;"
+                   onchange="handleEvidenceSelect(event)">
+            <div id="evidence-required-msg">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              Evidence is required before calling. Please take a photo or video.
+            </div>
           </div>
 
           <!-- Details rows -->
@@ -88,8 +145,10 @@
             </div>
           </div>
 
-          <!-- Big red call button -->
-          <button class="btn btn-danger" onclick="executeCallSend()"
+          <!-- Big red call button — disabled until evidence attached -->
+          <button class="btn btn-danger" id="call-btn"
+                  onclick="executeCallSend()"
+                  disabled
                   style="padding:20px 24px;font-size:1.1rem;letter-spacing:0.03em;">
             <i class="fa-solid fa-phone-volume"></i> CALL &amp; SEND LOCATION
           </button>
@@ -110,22 +169,24 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   document.addEventListener('DOMContentLoaded', () => {
-    const station = citizenFlowState.selectedStation;
+    const station  = citizenFlowState.selectedStation;
     const category = citizenFlowState.category || 'Crime / Police';
-    const coords = citizenFlowState.coords;
+    const coords   = citizenFlowState.coords;
     const evidence = citizenFlowState.evidence;
 
     if (station) {
       document.getElementById('station-name-text').innerText = station.name;
-      document.getElementById('distance-text').innerText = `${station.distance} km away`;
-      document.getElementById('hotline-text').innerText = station.contact;
+      document.getElementById('distance-text').innerText    = `${station.distance} km away`;
+      document.getElementById('hotline-text').innerText     = station.contact;
     }
-    document.getElementById('category-text').innerText = category;
-    document.getElementById('coords-text').innerText =
+    document.getElementById('category-text').innerText  = category;
+    document.getElementById('coords-text').innerText    =
       `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`;
 
+    // If evidence was already captured (e.g. page refresh), restore it
     if (evidence) {
       renderEvidencePreview(evidence);
+      enableCallButton();
     }
   });
 
@@ -138,32 +199,69 @@
       const base64Data = e.target.result;
       updateCitizenState({ evidence: base64Data });
       renderEvidencePreview(base64Data);
+      enableCallButton();
     };
     reader.readAsDataURL(file);
   }
 
   function renderEvidencePreview(dataUrl) {
     const container = document.getElementById('evidence-preview-container');
+    // Remove pulsing red required state once evidence is attached
+    container.classList.remove('pulse-required');
+    container.style.border       = '2.5px solid var(--success)';
+    container.style.background   = 'rgba(16,185,129,0.04)';
+
     const isVideo = dataUrl.startsWith('data:video/') || dataUrl.includes('video');
-    
     if (isVideo) {
       container.innerHTML = `
-        <video src="${dataUrl}" autoplay loop muted playsinline style="width: 100%; height: 100%; border-radius: 14px; object-fit: cover; position: absolute; top:0; left:0;"></video>
-        <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; color: #fff; z-index: 10;">
+        <video src="${dataUrl}" autoplay loop muted playsinline
+               style="width:100%;height:100%;border-radius:14px;object-fit:cover;position:absolute;top:0;left:0;"></video>
+        <div style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.6);
+                    padding:4px 8px;border-radius:6px;font-size:0.7rem;font-weight:700;color:#fff;z-index:10;">
           <i class="fa-solid fa-video"></i> Video Attached
+        </div>
+        <div style="position:absolute;top:8px;right:8px;background:rgba(16,185,129,0.9);
+                    padding:3px 8px;border-radius:6px;font-size:0.65rem;font-weight:700;color:#fff;z-index:10;">
+          <i class="fa-solid fa-circle-check"></i> Ready
         </div>
       `;
     } else {
       container.innerHTML = `
-        <img src="${dataUrl}" style="width: 100%; height: 100%; border-radius: 14px; object-fit: cover; position: absolute; top:0; left:0;">
-        <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; color: #fff; z-index: 10;">
+        <img src="${dataUrl}"
+             style="width:100%;height:100%;border-radius:14px;object-fit:cover;position:absolute;top:0;left:0;">
+        <div style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.6);
+                    padding:4px 8px;border-radius:6px;font-size:0.7rem;font-weight:700;color:#fff;z-index:10;">
           <i class="fa-solid fa-image"></i> Photo Attached
+        </div>
+        <div style="position:absolute;top:8px;right:8px;background:rgba(16,185,129,0.9);
+                    padding:3px 8px;border-radius:6px;font-size:0.65rem;font-weight:700;color:#fff;z-index:10;">
+          <i class="fa-solid fa-circle-check"></i> Ready
         </div>
       `;
     }
   }
 
-  function executeCallSend() { triggerReportSubmission(); }
+  function enableCallButton() {
+    const btn = document.getElementById('call-btn');
+    btn.disabled = false;
+    document.getElementById('evidence-required-msg').classList.remove('visible');
+  }
+
+  function executeCallSend() {
+    const evidence = citizenFlowState.evidence;
+    if (!evidence) {
+      // Guard: show error and shake the evidence container
+      const container = document.getElementById('evidence-preview-container');
+      const msg       = document.getElementById('evidence-required-msg');
+      container.classList.remove('shake-error');
+      void container.offsetWidth; // reflow to restart animation
+      container.classList.add('shake-error');
+      msg.classList.add('visible');
+      container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    triggerReportSubmission();
+  }
 </script>
 </body>
 </html>
