@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historical GIS Heatmap - BCPO Command</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        .legend-card {
+            background: rgba(10, 15, 29, 0.9);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 14px;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 180px;
+        }
+        .legend-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        @keyframes pulse-red {
+            0% { transform: scale(0.9); opacity: 0.8; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.1); opacity: 0.4; box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.9); opacity: 0; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .hotspot-pulse-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+        }
+        .hotspot-pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.4);
+            animation: pulse-red 2s infinite;
+        }
+        .hotspot-marker-core {
+            position: relative;
+            z-index: 2;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--danger);
+            border: 2px solid white;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            box-shadow: 0 0 8px rgba(0,0,0,0.5);
+        }
+        .hotspot-label-tag {
+            position: absolute;
+            top: -20px;
+            white-space: nowrap;
+            background: var(--danger);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            pointer-events: none;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div>
+                <div class="sidebar-logo">
+                    <img src="../assets/images/logo.png" alt="PNP Logo">
+                    <div>
+                        <span class="sidebar-brand-name">BCPO COMMAND</span>
+                        <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: bold; letter-spacing: 0.05em; margin-top: 2px;">
+                            COMMAND CENTER
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="dashboard.html" class="sidebar-link">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Overview Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="live-tracking.html" class="sidebar-link">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            <span>Live GIS Tracking</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="historical-heatmap.html" class="sidebar-link active">
+                            <i class="fa-solid fa-fire"></i>
+                            <span>Historical Heatmap</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="analytics.html" class="sidebar-link">
+                            <i class="fa-solid fa-brain"></i>
+                            <span>Police Intelligence</span>
+                        </a>
+                    </li>
+                    <li style="margin-top: 12px; border-top: 1px dashed var(--border-glass); padding-top: 12px;">
+                        <a href="../citizen/index.html" class="sidebar-link" style="color: var(--warning);">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <span>Switch to Citizen</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="admin-avatar">BC</div>
+                <div>
+                    <span style="font-weight: 700; font-size: 0.9rem; display: block;">BCPO Admin</span>
+                    <span style="font-size: 0.75rem; color: var(--danger); font-weight: 600;">
+                        <i class="fa-solid fa-fire" style="font-size: 0.5rem; margin-right: 4px;"></i> Heatmap
+                    </span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="admin-title">
+                    <h1>Historical GIS Heatmap & Crime Hotspots</h1>
+                    <p>Identify, filter, and analyze geographical clustering density trends</p>
+                </div>
+            </header>
+
+            <!-- Filters Section -->
+            <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-bottom: 24px;">
+                <!-- Time Range Filter -->
+                <div class="dashboard-panel" style="padding: 16px;">
+                    <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                        Select Timeframe
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="filter-btn" onclick="setTimeframe(24)" id="btn-t-24">Last 24 Hours</button>
+                        <button class="filter-btn" onclick="setTimeframe(168)" id="btn-t-168">Last 7 Days</button>
+                        <button class="filter-btn" onclick="setTimeframe(720)" id="btn-t-720">Last 30 Days</button>
+                        <button class="filter-btn active" onclick="setTimeframe(0)" id="btn-t-0">All Time</button>
+                    </div>
+                </div>
+
+                <!-- Category Target Indicator -->
+                <div class="dashboard-panel" style="padding: 16px; display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                            Target Category
+                        </div>
+                        <div style="font-size: 1.1rem; font-weight: 800; color: var(--danger); display: flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-shield-halved"></i> Crime / Police
+                        </div>
+                    </div>
+                    <span class="badge badge-danger">MONITORED</span>
+                </div>
+            </div>
+
+            <!-- Heatmap View Layout -->
+            <div style="display: grid; grid-template-columns: 3.5fr 1fr; gap: 24px;">
+                <!-- GIS Map Panel -->
+                <div class="dashboard-panel" style="padding: 12px;">
+                    <div class="gis-map-container" id="heatmap-gis-map"></div>
+                </div>
+
+                <!-- Legend & Summary Info panel -->
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <!-- Legend -->
+                    <div class="dashboard-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-layer-group" style="color: var(--warning);"></i> Heat Intensity</h3>
+                        </div>
+                        <div class="legend-card" style="width: 100%; background: transparent; border: none; padding: 0;">
+                            <div class="legend-row">
+                                <div class="legend-color" style="background: rgba(239, 68, 68, 0.7); box-shadow: 0 0 10px var(--danger);"></div>
+                                <span style="font-weight: 700;">Red (High)</span>
+                            </div>
+                            <div class="legend-row">
+                                <div class="legend-color" style="background: rgba(245, 158, 11, 0.7); box-shadow: 0 0 10px var(--warning);"></div>
+                                <span style="font-weight: 700;">Orange (Medium)</span>
+                            </div>
+                            <div class="legend-row">
+                                <div class="legend-color" style="background: rgba(234, 179, 8, 0.7); box-shadow: 0 0 10px #eab308;"></div>
+                                <span style="font-weight: 700;">Yellow (Low)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Summary -->
+                    <div class="dashboard-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-calculator" style="color: var(--primary);"></i> Cluster Summary</h3>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 14px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-muted);">Filtered Incidents:</span>
+                                <span style="font-weight: 700;" id="filtered-incidents-count">0</span>
+                            </div>
+                            <div style="border-top: 1px solid var(--border-glass); padding-top: 10px; display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-muted);">Hotspot Danger Area:</span>
+                                <span style="font-weight: 700; color: var(--danger);">Libertad Sector</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="../assets/js/app.js"></script>
+    <script>
+        let map;
+        let heatmapLayers = [];
+        let selectedTimeframe = 0; // Hours, 0 = All time
+        let selectedCategory = 'Crime / Police';
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initHeatmap();
+            renderHeatmap();
+            
+            // Re-render when storage is modified (new report logged)
+            window.addEventListener('storage', renderHeatmap);
+        });
+
+        function initHeatmap() {
+            map = L.map('heatmap-gis-map').setView([8.9472, 125.539], 13.5);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }).addTo(map);
+
+            // Add static precinct circles to show context
+            DEFAULT_STATIONS.forEach(station => {
+                const stationIcon = L.divIcon({
+                    className: 'station-div-icon',
+                    html: `<div style="background: rgba(37, 99, 235, 0.4); border: 1.5px solid white; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem;"><i class="fa-solid fa-building-shield"></i></div>`,
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                });
+                L.marker([station.lat, station.lng], { icon: stationIcon }).addTo(map);
+            });
+        }
+
+        function setTimeframe(hours) {
+            selectedTimeframe = hours;
+            // Toggle active classes
+            document.querySelectorAll("[id^='btn-t-']").forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-t-${hours}`).classList.add('active');
+            renderHeatmap();
+        }
+
+        function renderHeatmap() {
+            // Remove previous heatmap representations
+            heatmapLayers.forEach(l => map.removeLayer(l));
+            heatmapLayers = [];
+
+            const active = getActiveReports();
+            const historical = getHistoricalReports();
+            
+            // Combine both historical and active reports to map total density
+            const allReports = [...active, ...historical];
+
+            // Apply Filters
+            const filtered = allReports.filter(rep => {
+                // Category Filter
+                if (selectedCategory !== 'All' && rep.category !== selectedCategory) {
+                    return false;
+                }
+
+                // Timeframe Filter
+                if (selectedTimeframe > 0) {
+                    const elapsedMs = Date.now() - new Date(rep.time).getTime();
+                    const elapsedHours = elapsedMs / 3600000;
+                    if (elapsedHours > selectedTimeframe) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            document.getElementById("filtered-incidents-count").innerText = filtered.length;
+
+            // Clustering algorithm (proximity cluster window of 400 meters)
+            const clusters = [];
+            const CLUSTER_THRESHOLD_KM = 0.4; 
+
+            filtered.forEach(rep => {
+                let addedToCluster = false;
+                for (let i = 0; i < clusters.length; i++) {
+                    const cluster = clusters[i];
+                    const d = getDistance(rep.lat, rep.lng, cluster.center.lat, cluster.center.lng);
+                    if (d <= CLUSTER_THRESHOLD_KM) {
+                        cluster.reports.push(rep);
+                        // Update cluster center average
+                        let sumLat = 0, sumLng = 0;
+                        cluster.reports.forEach(r => {
+                            sumLat += r.lat;
+                            sumLng += r.lng;
+                        });
+                        cluster.center.lat = sumLat / cluster.reports.length;
+                        cluster.center.lng = sumLng / cluster.reports.length;
+                        addedToCluster = true;
+                        break;
+                    }
+                }
+
+                if (!addedToCluster) {
+                    clusters.push({
+                        center: { lat: rep.lat, lng: rep.lng },
+                        reports: [rep]
+                    });
+                }
+            });
+
+            // Render clustered heat intensity
+            clusters.forEach(cluster => {
+                const count = cluster.reports.length;
+                let color = '#eab308'; // Yellow (default)
+                let radius = 150;
+                let opacity = 0.45;
+                let isHotspot = false;
+                let intensityLabel = "Low Density";
+
+                if (count === 1) {
+                    color = '#eab308'; // Yellow
+                    radius = 150;
+                    opacity = 0.45;
+                    intensityLabel = "Low Density (1 Report)";
+                } else if (count === 2) {
+                    color = '#eab308'; // Yellow (Expanding)
+                    radius = 250;
+                    opacity = 0.55;
+                    intensityLabel = "Low Density (2 Reports)";
+                } else if (count >= 3 && count <= 5) {
+                    color = '#f59e0b'; // Orange
+                    radius = 350;
+                    opacity = 0.65;
+                    intensityLabel = `Medium Density (${count} Reports)`;
+                } else if (count >= 6) {
+                    color = '#ef4444'; // Red
+                    radius = 450;
+                    opacity = 0.75;
+                    isHotspot = true;
+                    intensityLabel = `High Density - CRIME HOTSPOT (${count} Reports)`;
+                }
+
+                // Draw heat circle
+                const heatCircle = L.circle([cluster.center.lat, cluster.center.lng], {
+                    color: 'transparent',
+                    fillColor: color,
+                    fillOpacity: opacity,
+                    radius: radius
+                }).addTo(map);
+
+                // Create popup details listing reports in this cluster
+                let reportsListHtml = cluster.reports.map(r => `
+                    <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 4px; margin-top: 4px; font-size: 0.75rem;">
+                        <strong>Ref:</strong> ${r.id} | <strong>Status:</strong> ${r.status}<br>
+                        <strong>Type:</strong> ${r.notes || r.category}<br>
+                        <strong>Time:</strong> ${new Date(r.time).toLocaleTimeString()}
+                    </div>
+                `).join('');
+
+                heatCircle.bindPopup(`
+                    <div style="padding: 4px; max-height: 200px; overflow-y: auto; min-width: 180px;">
+                        <strong style="color: ${color}; font-size: 0.95rem;">${intensityLabel}</strong><br>
+                        <strong>Cluster Center:</strong> ${cluster.center.lat.toFixed(4)}, ${cluster.center.lng.toFixed(4)}<br>
+                        ${reportsListHtml}
+                    </div>
+                `);
+
+                heatmapLayers.push(heatCircle);
+
+                // If marked as Crime Hotspot, add custom glowing/pulsing marker core
+                if (isHotspot) {
+                    const hotspotIcon = L.divIcon({
+                        className: 'crime-hotspot-icon',
+                        html: `
+                            <div class="hotspot-pulse-wrapper">
+                                <div class="hotspot-pulse-ring"></div>
+                                <div class="hotspot-marker-core">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                                <div class="hotspot-label-tag">CRIME HOTSPOT</div>
+                            </div>
+                        `,
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15]
+                    });
+
+                    const hotspotMarker = L.marker([cluster.center.lat, cluster.center.lng], { icon: hotspotIcon }).addTo(map);
+                    
+                    hotspotMarker.bindPopup(`
+                        <div style="padding: 4px; text-align: center; color: var(--text-main);">
+                            <strong style="color: #ef4444; font-size: 1rem; display: block; margin-bottom: 6px;">
+                                <i class="fa-solid fa-triangle-exclamation"></i> CRIME HOTSPOT
+                            </strong>
+                            <p style="font-size: 0.8rem; margin: 0 0 8px 0; line-height: 1.4;">This area is classified as high-risk due to ${count} reports in the vicinity.</p>
+                        </div>
+                    `);
+
+                    heatmapLayers.push(hotspotMarker);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

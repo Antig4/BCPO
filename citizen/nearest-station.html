@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0f1d">
+    <title>Nearest Station - PNP Connect</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="../assets/images/logo.png">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="phone-shell-wrapper">
+  <div class="phone-shell">
+    <div class="phone-notch">
+      <div class="notch-camera"></div>
+      <div class="notch-speaker"></div>
+    </div>
+    <div class="phone-btn-vol-up"></div>
+    <div class="phone-btn-vol-down"></div>
+    <div class="phone-btn-power"></div>
+
+    <div class="phone-screen">
+      <div class="mobile-container page-enter">
+        <!-- Status Bar -->
+        <div class="status-bar-sim">
+          <a href="index.html" style="color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+            <i class="fa-solid fa-chevron-left"></i> Back
+          </a>
+          <span style="font-weight:800;font-size:0.7rem;letter-spacing:0.08em;">STATION LOCATOR</span>
+          <span style="font-size:0.7rem;"><i class="fa-solid fa-wifi"></i> 5G</span>
+        </div>
+
+        <!-- Main Card -->
+        <div class="mobile-card" style="text-align:center;">
+          <div style="margin-bottom:16px;font-size:2.8rem;" id="selected-icon-container"></div>
+
+          <h3 style="font-size:1.35rem;font-weight:800;margin-bottom:8px;" id="selected-category-text">Category</h3>
+
+          <p style="color:var(--text-muted);font-size:0.82rem;margin-bottom:24px;line-height:1.5;">
+            We need your precise GPS coordinates to identify the nearest PNP response unit in Butuan City.
+          </p>
+
+          <!-- GPS Permission Info Box -->
+          <div style="background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.2);
+                      border-radius:16px;padding:16px;margin-bottom:24px;text-align:left;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span style="color:var(--primary);font-size:1.1rem;"><i class="fa-solid fa-location-crosshairs"></i></span>
+              <span style="font-weight:700;font-size:0.88rem;">Location Required</span>
+            </div>
+            <p style="font-size:0.75rem;color:var(--text-muted);line-height:1.5;">
+              Accurate GPS is required for GIS boundary routing. Coordinates are encrypted and transmitted only to BCPO Command.
+            </p>
+          </div>
+
+          <button class="btn btn-primary" onclick="startScanning()">
+            <i class="fa-solid fa-map-location-dot"></i> MAP NEAREST STATION
+          </button>
+        </div>
+
+        <div style="text-align:center;font-size:0.7rem;color:var(--text-dark);">
+          Location telemetry is encrypted end-to-end.
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-home-bar"><div class="phone-home-bar-line"></div></div>
+  </div>
+</div>
+
+<script src="../assets/js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const cat = citizenFlowState.category || 'Crime / Police';
+    document.getElementById('selected-category-text').innerText = cat;
+    const iconMap = {
+      'Crime / Police': `<i class="fa-solid fa-shield-halved" style="color:var(--primary);"></i>`
+    };
+    document.getElementById('selected-icon-container').innerHTML = iconMap[cat] || iconMap['Crime / Police'];
+  });
+
+  function startScanning() {
+    window.location.href = 'scanning.html';
+  }
+</script>
+</body>
+</html>

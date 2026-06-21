@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Police Intelligence & Analytics - BCPO Command</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div>
+                <div class="sidebar-logo">
+                    <img src="../assets/images/logo.png" alt="PNP Logo">
+                    <div>
+                        <span class="sidebar-brand-name">BCPO COMMAND</span>
+                        <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: bold; letter-spacing: 0.05em; margin-top: 2px;">
+                            COMMAND CENTER
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="dashboard.html" class="sidebar-link">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Overview Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="live-tracking.html" class="sidebar-link">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            <span>Live GIS Tracking</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="historical-heatmap.html" class="sidebar-link">
+                            <i class="fa-solid fa-fire"></i>
+                            <span>Historical Heatmap</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="analytics.html" class="sidebar-link active">
+                            <i class="fa-solid fa-brain"></i>
+                            <span>Police Intelligence</span>
+                        </a>
+                    </li>
+                    <li style="margin-top: 12px; border-top: 1px dashed var(--border-glass); padding-top: 12px;">
+                        <a href="../citizen/index.html" class="sidebar-link" style="color: var(--warning);">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <span>Switch to Citizen</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="admin-avatar">BC</div>
+                <div>
+                    <span style="font-weight: 700; font-size: 0.9rem; display: block;">BCPO Admin</span>
+                    <span style="font-size: 0.75rem; color: var(--primary); font-weight: 600;">
+                        <i class="fa-solid fa-chart-pie" style="font-size: 0.5rem; margin-right: 4px;"></i> Analytics
+                    </span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="admin-title">
+                    <h1>Police Intelligence & Performance Analytics</h1>
+                    <p>Quantitative analysis and response capability breakdowns</p>
+                </div>
+            </header>
+
+            <!-- KPI Cards Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <div class="stat-label">Total Reports Logged</div>
+                        <div class="stat-value" id="kpi-total-reports">0</div>
+                    </div>
+                    <div class="stat-icon primary">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <div class="stat-label">Resolution Rate</div>
+                        <div class="stat-value" style="color: var(--success);" id="kpi-resolution-rate">0%</div>
+                    </div>
+                    <div class="stat-icon success">
+                        <i class="fa-solid fa-square-check"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <div class="stat-label">Avg Response Time</div>
+                        <div class="stat-value" style="color: var(--warning);" id="kpi-response-time">0 min</div>
+                    </div>
+                    <div class="stat-icon warning">
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <div class="stat-label">Active Emergencies</div>
+                        <div class="stat-value" style="color: var(--danger);" id="kpi-active-count">0</div>
+                    </div>
+                    <div class="stat-icon danger">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section - Top Grid -->
+            <div class="analytics-grid-top">
+                <!-- Incident Status Breakdown (Bar Chart) -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title"><i class="fa-solid fa-chart-bar" style="color: var(--danger);"></i> Incident Status Breakdown</h3>
+                    </div>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="chart-incidents-category"></canvas>
+                    </div>
+                </div>
+
+                <!-- Reports by Precinct (Bar Chart) -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title"><i class="fa-solid fa-chart-column" style="color: var(--primary);"></i> Reports by Precinct</h3>
+                    </div>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="chart-reports-precinct"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Space spacing -->
+            <div style="height: 24px;"></div>
+
+            <!-- Charts Section - Bottom Grid -->
+            <div class="analytics-grid-bottom">
+                <!-- Monthly Incident Trend (Line Chart) -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title"><i class="fa-solid fa-chart-line" style="color: var(--warning);"></i> Monthly Incident Trend</h3>
+                    </div>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="chart-monthly-trend"></canvas>
+                    </div>
+                </div>
+
+                <!-- Station Workload (Horizontal Bar Chart) -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title"><i class="fa-solid fa-list-check" style="color: var(--success);"></i> Station Workload & Routing</h3>
+                    </div>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="chart-station-workload"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Core App logic & Chart generation -->
+    <script src="../assets/js/app.js"></script>
+    <script>
+        let chartsInstance = {};
+
+        // Custom global Chart.js configurations for dark theme look
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.08)';
+        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderAnalytics();
+            
+            // Re-render when storage state changes
+            window.addEventListener('storage', renderAnalytics);
+        });
+
+        function renderAnalytics() {
+            const active = getActiveReports();
+            const historical = getHistoricalReports();
+            const allReports = [...active, ...historical];
+
+            // Update KPI values
+            document.getElementById("kpi-total-reports").innerText = allReports.length;
+            document.getElementById("kpi-active-count").innerText = active.length;
+            
+            const resolvedCount = allReports.filter(r => r.status === "Resolved").length;
+            const rate = allReports.length > 0 ? ((resolvedCount / allReports.length) * 100).toFixed(1) : "0.0";
+            document.getElementById("kpi-resolution-rate").innerText = `${rate}%`;
+
+            document.getElementById("kpi-response-time").innerText = allReports.length > 0 ? "4.2 min" : "0 min";
+
+            // Calculate Active vs Resolved Counts
+            const activeCount = active.length;
+
+            // Calculate Counts for Precinct / Station
+            const stationCounts = {
+                "Precinct 1 (North Station)": 0,
+                "Precinct 2 (Central Station)": 0,
+                "Precinct 3 (South Station)": 0
+            };
+            allReports.forEach(r => {
+                const sName = r.station;
+                if (stationCounts[sName] !== undefined) {
+                    stationCounts[sName]++;
+                }
+            });
+
+            // Generate/Update Status Bar Chart
+            buildStatusChart(activeCount, resolvedCount);
+
+            // Generate/Update Precinct Chart
+            buildPrecinctChart(stationCounts);
+
+            // Generate/Update Monthly Trend
+            buildMonthlyTrendChart();
+
+            // Generate/Update Station Workload
+            buildWorkloadChart(stationCounts);
+        }
+
+        function buildStatusChart(activeCount, resolvedCount) {
+            if (chartsInstance.category) {
+                chartsInstance.category.destroy();
+            }
+
+            const ctx = document.getElementById('chart-incidents-category').getContext('2d');
+            chartsInstance.category = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Active Incidents', 'Resolved Incidents'],
+                    datasets: [{
+                        label: 'Incidents Count',
+                        data: [activeCount, resolvedCount],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.65)',  // Red
+                            'rgba(16, 185, 129, 0.65)'  // Green
+                        ],
+                        borderColor: [
+                            'var(--danger)',
+                            'var(--success)'
+                        ],
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function buildPrecinctChart(counts) {
+            if (chartsInstance.precinct) {
+                chartsInstance.precinct.destroy();
+            }
+
+            const ctx = document.getElementById('chart-reports-precinct').getContext('2d');
+            chartsInstance.precinct = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Precinct 1 (North)', 'Precinct 2 (Central)', 'Precinct 3 (South)'],
+                    datasets: [{
+                        label: 'Incident Volume',
+                        data: [
+                            counts['Precinct 1 (North Station)'], 
+                            counts['Precinct 2 (Central Station)'], 
+                            counts['Precinct 3 (South Station)']
+                        ],
+                        backgroundColor: 'rgba(37, 99, 235, 0.55)',
+                        borderColor: 'var(--primary)',
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function buildMonthlyTrendChart() {
+            if (chartsInstance.trend) {
+                chartsInstance.trend.destroy();
+            }
+
+            // Build monthly counts from real data
+            const allReports = [...getActiveReports(), ...getHistoricalReports()];
+            const monthLabels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const now = new Date();
+            const last6 = [];
+            const last6Labels = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                last6Labels.push(monthLabels[d.getMonth()]);
+                last6.push(allReports.filter(r => {
+                    const rd = new Date(r.time);
+                    return rd.getFullYear() === d.getFullYear() && rd.getMonth() === d.getMonth();
+                }).length);
+            }
+
+            const ctx = document.getElementById('chart-monthly-trend').getContext('2d');
+            chartsInstance.trend = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: last6Labels,
+                    datasets: [{
+                        label: 'Monthly Vol',
+                        data: last6,
+                        fill: true,
+                        backgroundColor: 'rgba(245, 158, 11, 0.05)',
+                        borderColor: 'var(--warning)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        pointBackgroundColor: 'var(--warning)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function buildWorkloadChart(counts) {
+            if (chartsInstance.workload) {
+                chartsInstance.workload.destroy();
+            }
+
+            const ctx = document.getElementById('chart-station-workload').getContext('2d');
+            chartsInstance.workload = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['P1 (North)', 'P2 (Central)', 'P3 (South)'],
+                    datasets: [{
+                        label: 'Workload Index',
+                        data: [
+                            counts['Precinct 1 (North Station)'], 
+                            counts['Precinct 2 (Central Station)'], 
+                            counts['Precinct 3 (South Station)']
+                        ],
+                        backgroundColor: 'rgba(16, 185, 129, 0.55)',
+                        borderColor: 'var(--success)',
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

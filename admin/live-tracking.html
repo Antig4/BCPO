@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live GIS Emergency Tracking - BCPO Command</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div>
+                <div class="sidebar-logo">
+                    <img src="../assets/images/logo.png" alt="PNP Logo">
+                    <div>
+                        <span class="sidebar-brand-name">BCPO COMMAND</span>
+                        <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: bold; letter-spacing: 0.05em; margin-top: 2px;">
+                            COMMAND CENTER
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="dashboard.html" class="sidebar-link">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Overview Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="live-tracking.html" class="sidebar-link active">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            <span>Live GIS Tracking</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="historical-heatmap.html" class="sidebar-link">
+                            <i class="fa-solid fa-fire"></i>
+                            <span>Historical Heatmap</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="analytics.html" class="sidebar-link">
+                            <i class="fa-solid fa-brain"></i>
+                            <span>Police Intelligence</span>
+                        </a>
+                    </li>
+                    <li style="margin-top: 12px; border-top: 1px dashed var(--border-glass); padding-top: 12px;">
+                        <a href="../citizen/index.html" class="sidebar-link" style="color: var(--warning);">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <span>Switch to Citizen</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="admin-avatar">BC</div>
+                <div>
+                    <span style="font-weight: 700; font-size: 0.9rem; display: block;">BCPO Admin</span>
+                    <span style="font-size: 0.75rem; color: var(--success); font-weight: 600;">
+                        <i class="fa-solid fa-circle" style="font-size: 0.5rem; margin-right: 4px;"></i> Live Map
+                    </span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="admin-title">
+                    <h1>Live GIS Spatial Dispatch & Tracking</h1>
+                    <p>Dynamic routing pathways and real-time precinct telemetry</p>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div style="font-size: 0.8rem; background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); padding: 8px 12px; border-radius: 8px; color: var(--danger); font-weight: bold; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-circle-nodes" style="animation: pulse-ring 1.5s infinite;"></i>
+                        <span id="map-active-badge-text">0 Active Connections</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Grid for Map & List -->
+            <div class="dashboard-grid" style="grid-template-columns: 2.8fr 1.2fr;">
+                <!-- GIS Leaflet Map Container -->
+                <div class="dashboard-panel" style="padding: 12px;">
+                    <div class="gis-map-container" id="live-gis-map">
+                        <!-- Leaflet JS injects map here -->
+                    </div>
+                </div>
+
+                <!-- Right Side panel - Active Incidents -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i>
+                            Active Dispatches
+                        </h3>
+                    </div>
+
+                    <!-- Dynamic List of Active Emergencies -->
+                    <div class="emergency-list" id="active-emergencies-panel-list">
+                        <!-- Dynamic Injection -->
+                        <div style="text-align: center; color: var(--text-dark); padding: 40px 10px;">
+                            <i class="fa-solid fa-satellite-dish" style="font-size: 2.5rem; display: block; margin-bottom: 12px;"></i>
+                            No active emergency distress signals.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Incident Details Modal -->
+    <div id="incident-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i> Incident Dispatch Details</h3>
+                <button class="modal-close-btn" onclick="closeIncidentModal()">&times;</button>
+            </div>
+            <div id="modal-evidence-container" class="modal-evidence-media">
+                <!-- Image or Video will show here -->
+            </div>
+            <div class="modal-body">
+                <div class="modal-detail-row">
+                    <span class="detail-label">Incident Reference:</span>
+                    <span class="detail-value" id="modal-id" style="color: var(--danger);">--</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="detail-label">Category:</span>
+                    <span class="badge badge-danger" id="modal-category" style="padding: 4px 10px; border-radius: 12px;">Crime / Police</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="detail-label">Assigned Precinct:</span>
+                    <span class="detail-value" id="modal-assigned">--</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="detail-label">GPS Coordinates:</span>
+                    <span class="detail-value" id="modal-coords" style="font-family: monospace;">--</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="detail-label">Time Logged:</span>
+                    <span class="detail-value" id="modal-time">--</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success" id="modal-resolve-btn" style="width: 100%; border: none; padding: 12px; border-radius: 10px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fa-solid fa-check"></i> Mark as Resolved
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="../assets/js/app.js"></script>
+    <script>
+        let map;
+        let stationMarkers = [];
+        let citizenMarkers = [];
+        let routeLines = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initLiveMap();
+            loadActiveEmergencySignals();
+            
+            // Re-render when storage is modified
+            window.addEventListener('storage', loadActiveEmergencySignals);
+        });
+
+        function initLiveMap() {
+            // Center around Butuan City Police Office coordinates
+            map = L.map('live-gis-map').setView([8.9472, 125.539], 13.5);
+
+            // Add Dark-themed cartography layer for modern visual look
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }).addTo(map);
+
+            // Draw Precinct boundaries/Zones representation
+            // Precinct 1 (North) Zone
+            L.circle([8.9582, 125.5348], {
+                color: 'rgba(37, 99, 235, 0.4)',
+                fillColor: 'rgba(37, 99, 235, 0.08)',
+                fillOpacity: 0.5,
+                radius: 1200
+            }).addTo(map).bindPopup("Precinct 1 Jurisdiction Boundary");
+
+            // Precinct 2 (Central) Zone
+            L.circle([8.9472, 125.5428], {
+                color: 'rgba(16, 185, 129, 0.4)',
+                fillColor: 'rgba(16, 185, 129, 0.08)',
+                fillOpacity: 0.5,
+                radius: 1000
+            }).addTo(map).bindPopup("Precinct 2 Jurisdiction Boundary");
+
+            // Precinct 3 (South) Zone
+            L.circle([8.9322, 125.5298], {
+                color: 'rgba(245, 158, 11, 0.4)',
+                fillColor: 'rgba(245, 158, 11, 0.08)',
+                fillOpacity: 0.5,
+                radius: 1400
+            }).addTo(map).bindPopup("Precinct 3 Jurisdiction Boundary");
+
+            // Place Station Blue Shield markers
+            const stationIcon = L.divIcon({
+                className: 'station-div-icon',
+                html: `<div style="background: var(--primary); border: 2.5px solid white; color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; box-shadow: 0 0 12px var(--primary-glow);"><i class="fa-solid fa-shield-halved"></i></div>`,
+                iconSize: [34, 34],
+                iconAnchor: [17, 17]
+            });
+
+            DEFAULT_STATIONS.forEach(station => {
+                const marker = L.marker([station.lat, station.lng], { icon: stationIcon })
+                    .addTo(map)
+                    .bindPopup(`<strong style="font-size:0.95rem; color:#fff;">${station.name}</strong><br><span style="color:var(--text-muted);">Hotline: ${station.contact}</span>`);
+                stationMarkers.push(marker);
+            });
+        }
+
+        function loadActiveEmergencySignals() {
+            // Remove previous markers & route lines
+            citizenMarkers.forEach(m => map.removeLayer(m));
+            routeLines.forEach(l => map.removeLayer(l));
+            citizenMarkers = [];
+            routeLines = [];
+
+            const active = getActiveReports();
+            document.getElementById("map-active-badge-text").innerText = `${active.length} Active Emergency distress signals`;
+
+            const listPanel = document.getElementById("active-emergencies-panel-list");
+
+            if (active.length === 0) {
+                listPanel.innerHTML = `
+                    <div style="text-align: center; color: var(--text-dark); padding: 40px 10px;">
+                        <i class="fa-solid fa-satellite-dish" style="font-size: 2.5rem; display: block; margin-bottom: 12px; animation: pulse-ring 2s infinite;"></i>
+                        No active emergency distress signals.
+                    </div>
+                `;
+                return;
+            }
+
+            listPanel.innerHTML = active.map(rep => {
+                const badgeClass = "badge-danger";
+                const iconColor = "var(--danger)";
+
+                // Add flashing red marker for citizen location
+                const citizenIcon = L.divIcon({
+                    className: 'pulsing-marker-wrapper',
+                    html: `<div class="pulsing-marker" style="background: ${iconColor}; width: 18px; height: 18px; border: 2px solid white; box-shadow: 0 0 10px ${iconColor}"></div>`,
+                    iconSize: [18, 18],
+                    iconAnchor: [9, 9]
+                });
+
+                const citizenMarker = L.marker([rep.lat, rep.lng], { icon: citizenIcon })
+                    .addTo(map);
+
+                citizenMarker.on('click', () => {
+                    openIncidentModal(rep);
+                });
+                citizenMarkers.push(citizenMarker);
+
+                // Find assigned station coordinates
+                const stationCoords = DEFAULT_STATIONS.find(s => s.name === rep.station) || DEFAULT_STATIONS[0];
+
+                // Draw spatial dispatch route line (dashed line between citizen and station)
+                const route = L.polyline([[rep.lat, rep.lng], [stationCoords.lat, stationCoords.lng]], {
+                    color: iconColor,
+                    weight: 3,
+                    opacity: 0.8,
+                    dashArray: '8, 8',
+                    lineJoin: 'round'
+                }).addTo(map);
+                routeLines.push(route);
+
+                const timeStr = new Date(rep.time).toLocaleTimeString();
+
+                return `
+                    <div class="emergency-item active-pulse" onclick="focusAndOpenIncident('${rep.id}', ${rep.lat}, ${rep.lng})">
+                        <div class="emergency-item-header">
+                            <span style="font-weight: 800; font-family: monospace; color: var(--danger);">${rep.id}</span>
+                            <span class="badge ${badgeClass}">${rep.category}</span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">
+                            Assigned Station: <strong>${rep.station}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem;">
+                            <span style="color: var(--text-dark);"><i class="fa-solid fa-clock"></i> ${timeStr}</span>
+                            <button onclick="event.stopPropagation(); resolveIncident('${rep.id}')" style="background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: var(--success); border-radius: 6px; padding: 4px 8px; font-weight: 700; cursor: pointer; transition: 0.2s;">
+                                RESOLVE
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Focus map and open details modal
+        function focusAndOpenIncident(id, lat, lng) {
+            map.flyTo([lat, lng], 16, { animate: true, duration: 1.2 });
+            const active = getActiveReports();
+            const rep = active.find(r => r.id === id);
+            if (rep) {
+                // Delay modal slightly to allow map pan animation to start smoothly
+                setTimeout(() => { openIncidentModal(rep); }, 400);
+            }
+        }
+
+        // Open custom details modal showing images/videos
+        let currentModalIncidentId = null;
+
+        function openIncidentModal(rep) {
+            currentModalIncidentId = rep.id;
+            
+            // Set details fields
+            document.getElementById("modal-id").innerText = rep.id;
+            document.getElementById("modal-category").innerText = rep.category;
+            document.getElementById("modal-assigned").innerText = rep.station;
+            document.getElementById("modal-coords").innerText = `${rep.lat.toFixed(5)}, ${rep.lng.toFixed(5)}`;
+            document.getElementById("modal-time").innerText = new Date(rep.time).toLocaleString();
+
+            // Set media evidence content
+            const mediaContainer = document.getElementById("modal-evidence-container");
+            if (rep.evidence) {
+                const isVideo = rep.evidence.startsWith('data:video/') || rep.evidence.includes('video');
+                if (isVideo) {
+                    mediaContainer.innerHTML = `
+                        <video src="${rep.evidence}" autoplay loop muted playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+                        <div style="position: absolute; top: 12px; left: 12px; background: rgba(239, 68, 68, 0.85); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase;">
+                            <i class="fa-solid fa-video"></i> Live Video Attachment
+                        </div>
+                    `;
+                } else {
+                    mediaContainer.innerHTML = `
+                        <img src="${rep.evidence}" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div style="position: absolute; top: 12px; left: 12px; background: rgba(239, 68, 68, 0.85); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase;">
+                            <i class="fa-solid fa-image"></i> Photo Evidence
+                        </div>
+                    `;
+                }
+            } else {
+                // Return beautiful placeholder layout if no file attached
+                mediaContainer.innerHTML = `
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-dark); text-align: center; padding: 20px;">
+                        <i class="fa-solid fa-camera-rotate" style="font-size: 2.8rem; margin-bottom: 12px; color: var(--text-dark); opacity: 0.5;"></i>
+                        <span style="font-weight: 700; font-size: 0.9rem;">No Media Evidence Attached</span>
+                        <span style="font-size: 0.7rem; color: var(--text-dark); margin-top: 4px;">Citizen reported via audio hotline only</span>
+                    </div>
+                `;
+            }
+
+            // Set resolve button handler
+            const resolveBtn = document.getElementById("modal-resolve-btn");
+            resolveBtn.onclick = () => {
+                resolveIncident(rep.id);
+                closeIncidentModal();
+            };
+
+            // Display modal
+            document.getElementById("incident-modal").style.display = "flex";
+        }
+
+        function closeIncidentModal() {
+            document.getElementById("incident-modal").style.display = "none";
+            currentModalIncidentId = null;
+        }
+
+        function resolveIncident(id) {
+            let active = getActiveReports();
+            let historical = getHistoricalReports();
+            
+            const resolvedReportIdx = active.findIndex(r => r.id === id);
+            if (resolvedReportIdx > -1) {
+                const resolved = active.splice(resolvedReportIdx, 1)[0];
+                resolved.status = "Resolved";
+                historical.unshift(resolved);
+                
+                saveActiveReports(active);
+                saveHistoricalReports(historical);
+                loadActiveEmergencySignals();
+                
+                if (currentModalIncidentId === id) {
+                    closeIncidentModal();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

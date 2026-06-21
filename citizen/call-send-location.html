@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0f1d">
+    <title>Call & Send Location - PNP Connect</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="../assets/images/logo.png">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="phone-shell-wrapper">
+  <div class="phone-shell">
+    <div class="phone-notch">
+      <div class="notch-camera"></div>
+      <div class="notch-speaker"></div>
+    </div>
+    <div class="phone-btn-vol-up"></div>
+    <div class="phone-btn-vol-down"></div>
+    <div class="phone-btn-power"></div>
+
+    <div class="phone-screen">
+      <div class="mobile-container page-enter">
+        <!-- Status Bar -->
+        <div class="status-bar-sim">
+          <a href="scanning.html" style="color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+            <i class="fa-solid fa-chevron-left"></i> Back
+          </a>
+          <span style="font-weight:800;font-size:0.7rem;letter-spacing:0.08em;">TRANSMIT DISTRESS</span>
+          <span style="font-size:0.7rem;"><i class="fa-solid fa-wifi"></i> 5G</span>
+        </div>
+
+        <!-- Main Card -->
+        <div class="mobile-card">
+          <!-- Station found badge -->
+          <div style="text-align:center;margin-bottom:20px;">
+            <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;
+                        border-radius:20px;background:rgba(16,185,129,0.1);
+                        border:1px solid var(--success);color:var(--success);
+                        font-size:0.72rem;font-weight:700;text-transform:uppercase;margin-bottom:12px;">
+              <i class="fa-solid fa-circle-check"></i> Station Located
+            </div>
+            <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:4px;" id="station-name-text">
+              Resolving...
+            </h3>
+            <p style="color:var(--primary);font-family:var(--font-heading);font-weight:700;font-size:0.85rem;"
+               id="distance-text">-- km away</p>
+          </div>
+
+          <!-- Evidence capture card -->
+          <div style="margin-bottom: 20px;">
+            <div style="font-size: 0.72rem; font-weight: 700; margin-bottom: 8px; color: var(--text-muted); text-align: left; text-transform: uppercase; letter-spacing: 0.05em;">
+              Attach Incident Evidence (Optional)
+            </div>
+            <div id="evidence-preview-container" onclick="document.getElementById('evidence-input').click()"
+                 style="border: 2.5px dashed rgba(255,255,255,0.15); border-radius: 16px; padding: 20px; text-align: center; cursor: pointer; background: rgba(255,255,255,0.02); transition: all 0.3s ease; position: relative; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; box-shadow: inset 0 0 10px rgba(0,0,0,0.2);">
+              <i class="fa-solid fa-camera" style="font-size: 1.8rem; color: var(--primary); margin-bottom: 8px; text-shadow: 0 0 8px rgba(37, 99, 235, 0.4);"></i>
+              <div style="font-weight: 800; font-size: 0.85rem;" id="evidence-preview-label">Take Photo or Video</div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 4px;">Tap to capture or upload</div>
+            </div>
+            <input type="file" id="evidence-input" accept="image/*,video/*" capture="environment" style="display: none;" onchange="handleEvidenceSelect(event)">
+          </div>
+
+          <!-- Details rows -->
+          <div style="background:rgba(255,255,255,0.02);border:1px solid var(--border-glass);
+                      border-radius:14px;padding:16px;margin-bottom:24px;
+                      display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+              <span style="color:var(--text-muted);">Emergency Type</span>
+              <span style="font-weight:700;" id="category-text">--</span>
+            </div>
+            <div style="border-top:1px solid var(--border-glass);padding-top:10px;
+                        display:flex;justify-content:space-between;font-size:0.82rem;">
+              <span style="color:var(--text-muted);">Your Coordinates</span>
+              <span style="font-family:monospace;font-weight:700;font-size:0.75rem;" id="coords-text">
+                8.9400, 125.5400
+              </span>
+            </div>
+            <div style="border-top:1px solid var(--border-glass);padding-top:10px;
+                        display:flex;justify-content:space-between;font-size:0.82rem;">
+              <span style="color:var(--text-muted);">Hotline</span>
+              <span style="font-weight:700;color:var(--success);" id="hotline-text">--</span>
+            </div>
+          </div>
+
+          <!-- Big red call button -->
+          <button class="btn btn-danger" onclick="executeCallSend()"
+                  style="padding:20px 24px;font-size:1.1rem;letter-spacing:0.03em;">
+            <i class="fa-solid fa-phone-volume"></i> CALL &amp; SEND LOCATION
+          </button>
+        </div>
+
+        <div style="text-align:center;font-size:0.7rem;color:var(--text-dark);">
+          Opens system dialer &amp; transmits coordinates to GIS dashboard.
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-home-bar"><div class="phone-home-bar-line"></div></div>
+  </div>
+</div>
+
+<script src="../assets/js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const station = citizenFlowState.selectedStation;
+    const category = citizenFlowState.category || 'Crime / Police';
+    const coords = citizenFlowState.coords;
+    const evidence = citizenFlowState.evidence;
+
+    if (station) {
+      document.getElementById('station-name-text').innerText = station.name;
+      document.getElementById('distance-text').innerText = `${station.distance} km away`;
+      document.getElementById('hotline-text').innerText = station.contact;
+    }
+    document.getElementById('category-text').innerText = category;
+    document.getElementById('coords-text').innerText =
+      `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`;
+
+    if (evidence) {
+      renderEvidencePreview(evidence);
+    }
+  });
+
+  function handleEvidenceSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const base64Data = e.target.result;
+      updateCitizenState({ evidence: base64Data });
+      renderEvidencePreview(base64Data);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderEvidencePreview(dataUrl) {
+    const container = document.getElementById('evidence-preview-container');
+    const isVideo = dataUrl.startsWith('data:video/') || dataUrl.includes('video');
+    
+    if (isVideo) {
+      container.innerHTML = `
+        <video src="${dataUrl}" autoplay loop muted playsinline style="width: 100%; height: 100%; border-radius: 14px; object-fit: cover; position: absolute; top:0; left:0;"></video>
+        <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; color: #fff; z-index: 10;">
+          <i class="fa-solid fa-video"></i> Video Attached
+        </div>
+      `;
+    } else {
+      container.innerHTML = `
+        <img src="${dataUrl}" style="width: 100%; height: 100%; border-radius: 14px; object-fit: cover; position: absolute; top:0; left:0;">
+        <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; color: #fff; z-index: 10;">
+          <i class="fa-solid fa-image"></i> Photo Attached
+        </div>
+      `;
+    }
+  }
+
+  function executeCallSend() { triggerReportSubmission(); }
+</script>
+</body>
+</html>

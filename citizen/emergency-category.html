@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0f1d">
+    <title>Select Emergency - PNP Connect</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="../assets/images/logo.png">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="phone-shell-wrapper">
+  <div class="phone-shell">
+    <div class="phone-notch">
+      <div class="notch-camera"></div>
+      <div class="notch-speaker"></div>
+    </div>
+    <div class="phone-btn-vol-up"></div>
+    <div class="phone-btn-vol-down"></div>
+    <div class="phone-btn-power"></div>
+
+    <div class="phone-screen">
+      <div class="mobile-container page-enter">
+        <!-- Status Bar -->
+        <div class="status-bar-sim">
+          <a href="index.html" style="color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+            <i class="fa-solid fa-chevron-left"></i> Back
+          </a>
+          <span style="font-weight:800;font-size:0.7rem;letter-spacing:0.08em;">EMERGENCY TYPE</span>
+          <span style="font-size:0.7rem;"><i class="fa-solid fa-wifi"></i> 5G</span>
+        </div>
+
+        <!-- Main Card -->
+        <div class="mobile-card">
+          <div style="text-align:center;margin-bottom:24px;">
+            <h2 style="font-size:1.45rem;font-weight:800;margin-bottom:6px;">What is your emergency?</h2>
+            <p style="color:var(--text-muted);font-size:0.82rem;">Select a category to connect to the nearest PNP unit.</p>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <button class="btn btn-category police" onclick="selectCategory('Crime / Police')">
+              <div class="category-icon"><i class="fa-solid fa-shield-halved"></i></div>
+              <div style="text-align:left;">
+                <div style="font-weight:800;">Crime / Police</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">Assault, Theft, Intruders, Threats</div>
+              </div>
+              <i class="fa-solid fa-chevron-right" style="margin-left:auto;color:var(--text-dark);font-size:0.8rem;"></i>
+            </button>
+          </div>
+        </div>
+
+        <div style="text-align:center;font-size:0.7rem;color:var(--text-dark);">
+          Immediate command response upon selection.
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-home-bar"><div class="phone-home-bar-line"></div></div>
+  </div>
+</div>
+
+<script src="../assets/js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  function selectCategory(category) {
+    updateCitizenState({ category });
+    window.location.href = 'nearest-station.html';
+  }
+</script>
+</body>
+</html>

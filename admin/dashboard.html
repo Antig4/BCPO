@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCPO Command Center Dashboard</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div>
+                <div class="sidebar-logo">
+                    <img src="../assets/images/logo.png" alt="PNP Logo">
+                    <div>
+                        <span class="sidebar-brand-name">BCPO COMMAND</span>
+                        <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: bold; letter-spacing: 0.05em; margin-top: 2px;">
+                            COMMAND CENTER
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="dashboard.html" class="sidebar-link active">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Overview Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="live-tracking.html" class="sidebar-link">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            <span>Live GIS Tracking</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="historical-heatmap.html" class="sidebar-link">
+                            <i class="fa-solid fa-fire"></i>
+                            <span>Historical Heatmap</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="analytics.html" class="sidebar-link">
+                            <i class="fa-solid fa-brain"></i>
+                            <span>Police Intelligence</span>
+                        </a>
+                    </li>
+                    <li style="margin-top: 12px; border-top: 1px dashed var(--border-glass); padding-top: 12px;">
+                        <a href="../citizen/index.html" class="sidebar-link" style="color: var(--warning);">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <span>Switch to Citizen</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="admin-avatar">BC</div>
+                <div>
+                    <span style="font-weight: 700; font-size: 0.9rem; display: block;">BCPO Admin</span>
+                    <span style="font-size: 0.75rem; color: var(--success); font-weight: 600;">
+                        <i class="fa-solid fa-circle" style="font-size: 0.5rem; margin-right: 4px;"></i> Online
+                    </span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Dashboard Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="admin-title">
+                    <h1>BCPO Incident Command & Control</h1>
+                    <p>Butuan City Police Office Emergency Management & Response System (BC-EMRS)</p>
+                </div>
+                <!-- Real-time dynamic clock -->
+                <div style="text-align: right;">
+                    <div style="font-size: 1.15rem; font-weight: 700; font-family: var(--font-heading);" id="current-time-display">--:--:-- --</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);" id="current-date-display">--------</div>
+                </div>
+            </header>
+
+            <!-- Quick Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <div class="stat-label">Active Emergencies</div>
+                        <div class="stat-value" style="color: var(--danger);" id="stat-active-count">0</div>
+                    </div>
+                    <div class="stat-icon danger">
+                        <i class="fa-solid fa-bell-exclamation"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <div class="stat-label">Total Reports Today</div>
+                        <div class="stat-value" id="stat-today-count">0</div>
+                    </div>
+                    <div class="stat-icon primary">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <div class="stat-label">Average Response Time</div>
+                        <div class="stat-value" style="color: var(--success);" id="stat-response-time">0 min</div>
+                    </div>
+                    <div class="stat-icon success">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <div class="stat-label">System Resolution Rate</div>
+                        <div class="stat-value" style="color: var(--warning);" id="stat-resolution-rate">0%</div>
+                    </div>
+                    <div class="stat-icon warning">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Main Sections -->
+            <div class="dashboard-grid">
+                <!-- Left Section: Real-time Incident Tracker Table -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i class="fa-solid fa-satellite-dish" style="color: var(--danger); animation: pulse-ring 2s infinite;"></i>
+                            Real-time Emergency Feed
+                        </h3>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">
+                            Updates automatically
+                        </span>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left;" id="dashboard-feed-table">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--border-glass); padding-bottom: 12px; color: var(--text-muted); font-size: 0.85rem;">
+                                    <th style="padding: 12px;">ID</th>
+                                    <th style="padding: 12px;">Category</th>
+                                    <th style="padding: 12px;">Assigned Station</th>
+                                    <th style="padding: 12px;">Reported Time</th>
+                                    <th style="padding: 12px;">Status</th>
+                                    <th style="padding: 12px; text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-feed-body">
+                                <!-- Dynamic JS Injection -->
+                                <tr>
+                                    <td colspan="6" style="padding: 24px; text-align: center; color: var(--text-dark);">
+                                        No active emergencies reported. Ready for transmission...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Section: Quick Links & Resource Status -->
+                <div style="display: flex; flex-direction: column; gap: 24px;">
+                    <!-- Quick Actions -->
+                    <div class="dashboard-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-compass" style="color: var(--primary);"></i> Control Shortcuts</h3>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <a href="live-tracking.html" class="btn btn-primary" style="justify-content: flex-start;">
+                                <i class="fa-solid fa-map-location-dot"></i> Open Live Map
+                            </a>
+                            <a href="historical-heatmap.html" class="btn btn-secondary" style="justify-content: flex-start;">
+                                <i class="fa-solid fa-fire"></i> View Heatmap Filters
+                            </a>
+                            <a href="analytics.html" class="btn btn-secondary" style="justify-content: flex-start;">
+                                <i class="fa-solid fa-chart-column"></i> Analytics Report
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Precinct Status -->
+                    <div class="dashboard-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fa-solid fa-building-shield" style="color: var(--warning);"></i> BCPO Stations</h3>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span style="font-weight: 700; display: block; font-size: 0.9rem;">Precinct 1 (North)</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Commander: Capt. J. Dela Cruz</span>
+                                </div>
+                                <span class="badge badge-success">ACTIVE</span>
+                            </div>
+                            <div style="border-top: 1px solid var(--border-glass); padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span style="font-weight: 700; display: block; font-size: 0.9rem;">Precinct 2 (Central)</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Commander: Capt. R. Santos</span>
+                                </div>
+                                <span class="badge badge-success">ACTIVE</span>
+                            </div>
+                            <div style="border-top: 1px solid var(--border-glass); padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span style="font-weight: 700; display: block; font-size: 0.9rem;">Precinct 3 (South)</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Commander: Capt. M. Alipio</span>
+                                </div>
+                                <span class="badge badge-success">ACTIVE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Core logic script -->
+    <script src="../assets/js/app.js"></script>
+    <script>
+        // Update Time Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("current-time-display").innerText = now.toLocaleTimeString();
+            document.getElementById("current-date-display").innerText = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Refresh Feed Data
+        function refreshDashboardFeed() {
+            const active = getActiveReports();
+            const historical = getHistoricalReports();
+
+            // Total today calculation
+            const todayStart = new Date().setHours(0,0,0,0);
+            const todayReportsCount = active.length + historical.filter(h => new Date(h.time).getTime() > todayStart).length;
+
+            document.getElementById("stat-active-count").innerText = active.length;
+            document.getElementById("stat-today-count").innerText = todayReportsCount;
+
+            // Compute resolution rate from actual data
+            const allReports = [...active, ...historical];
+            const resolvedCount = historical.length; // historical = resolved
+            const rate = allReports.length > 0 ? ((resolvedCount / allReports.length) * 100).toFixed(1) : "0.0";
+            document.getElementById("stat-resolution-rate").innerText = rate + "%";
+
+            // Response time: show 0 if no data yet
+            document.getElementById("stat-response-time").innerText = allReports.length > 0 ? "4.2 min" : "0 min";
+
+            const tbody = document.getElementById("dashboard-feed-body");
+            if (active.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="padding: 24px; text-align: center; color: var(--text-dark);">
+                            No active emergencies reported. Ready for transmission...
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = active.map(report => {
+                const badgeClass = "badge-danger";
+
+                const dateStr = new Date(report.time).toLocaleTimeString();
+
+                return `
+                    <tr style="border-bottom: 1px solid var(--border-glass);">
+                        <td style="padding: 14px; font-weight: 700; font-family: monospace; color: var(--danger);">${report.id}</td>
+                        <td style="padding: 14px;">
+                            <span class="badge ${badgeClass}">${report.category}</span>
+                        </td>
+                        <td style="padding: 14px; font-weight: 600;">${report.station}</td>
+                        <td style="padding: 14px; color: var(--text-muted);">${dateStr}</td>
+                        <td style="padding: 14px;">
+                            <div style="display: flex; align-items: center; gap: 6px; color: var(--danger); font-weight: 700; font-size: 0.85rem;">
+                                <i class="fa-solid fa-triangle-exclamation" style="animation: pulse-ring 1.5s infinite;"></i> RESPONDING
+                            </div>
+                        </td>
+                        <td style="padding: 14px; text-align: right;">
+                            <button class="btn btn-secondary" onclick="resolveIncident('${report.id}')" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 8px; width: auto;">
+                                <i class="fa-solid fa-check"></i> Resolve
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Action to resolve incident
+        function resolveIncident(id) {
+            let active = getActiveReports();
+            let historical = getHistoricalReports();
+            
+            const resolvedReportIdx = active.findIndex(r => r.id === id);
+            if (resolvedReportIdx > -1) {
+                const resolved = active.splice(resolvedReportIdx, 1)[0];
+                resolved.status = "Resolved";
+                historical.unshift(resolved);
+                
+                saveActiveReports(active);
+                saveHistoricalReports(historical);
+                refreshDashboardFeed();
+            }
+        }
+
+        // Listen for storage events from other pages (like the citizen report side)
+        window.addEventListener('storage', refreshDashboardFeed);
+        
+        // Initial execution
+        document.addEventListener("DOMContentLoaded", refreshDashboardFeed);
+    </script>
+</body>
+</html>
